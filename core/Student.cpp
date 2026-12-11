@@ -1,4 +1,9 @@
 #include "Student.h"
+#include "UniversityError.h"
+#include <iomanip>
+#include <sstream>
+
+int Student::s_majorCounters[3] = {0, 0, 0};
 
 Student::Student()
     : m_nationalId(""), m_fullName(""), m_gender(Male),
@@ -38,4 +43,41 @@ std::string Student::statusToString(Status s) {
     if (s == Registered) return "Registered";
     if (s == Confirmed) return "Confirmed";
     return "Rejected";
+}
+
+bool Student::operator==(const Student& other) const {
+    return m_nationalId == other.m_nationalId;
+}
+
+bool Student::operator<(const Student& other) const {
+    if (m_rank != other.m_rank)
+        return m_rank < other.m_rank;
+    return m_nationalId < other.m_nationalId;
+}
+
+int Student::majorCodeToSlot(int majorCode) {
+    if (majorCode == 11) return 0;
+    if (majorCode == 12) return 1;
+    if (majorCode == 13) return 2;
+    return -1;
+}
+
+std::string Student::generateNextStudentId(int majorCode) {
+    int slot = majorCodeToSlot(majorCode);
+    if (slot == -1)
+        throw UniversityError("Unknown major code for student ID generation.");
+
+    s_majorCounters[slot]++;
+    std::ostringstream oss;
+    oss << "405" << majorCode << std::setw(3) << std::setfill('0') << s_majorCounters[slot];
+    return oss.str();
+}
+
+std::ostream& operator<<(std::ostream& os, const Student& s) {
+    std::string idText = s.m_studentId.empty() ? "--------" : s.m_studentId;
+    os << "[" << idText << "] " << s.m_fullName
+       << " (" << Student::genderToString(s.m_gender) << ") - Major: "
+       << s.m_majorCode << ", Rank: " << s.m_rank
+       << ", Status: " << Student::statusToString(s.m_status);
+    return os;
 }

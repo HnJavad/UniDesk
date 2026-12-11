@@ -2,6 +2,7 @@
 #define STUDENT_H
 
 #include <string>
+#include <ostream>
 
 enum Gender {
     Male,
@@ -38,6 +39,11 @@ public:
     void setRank(int rank);
     void setStatus(Status status);
     void setStudentId(const std::string& studentId);
+    bool operator==(const Student& other) const;
+    bool operator<(const Student& other) const;
+
+    static std::string generateNextStudentId(int majorCode);
+    friend std::ostream& operator<<(std::ostream& os, const Student& s);
 
     static std::string genderToString(Gender g);
     static std::string statusToString(Status s);
@@ -51,6 +57,8 @@ private:
     int m_majorCode;
     Status m_status;
     std::string m_studentId;
+    static int s_majorCounters[3]; // 0 -> 11, 1 -> 12, 2 -> 13
+    static int majorCodeToSlot(int majorCode);
 };
 
 #endif
