@@ -1,6 +1,8 @@
 #include "UniversitySystem.h"
 #include "UniversityError.h"
 #include <cctype>
+#include <cmath>
+#include <sstream>
 
 UniversitySystem::UniversitySystem() : m_studentCount(0) {
     m_majors[0] = Major(11, "Computer Engineering", 40);
@@ -138,4 +140,72 @@ const Student& UniversitySystem::getStudentAt(int index) const {
     if (index < 0 || index >= m_studentCount)
         throw UniversityError("Student index out of range! ");
     return m_students[index];
+}
+
+const Student& UniversitySystem::searchByNationalId(const std::string& nationalId) const {
+    std::string cleanId = trimText(nationalId);
+    int idx = findStudentIndexByNationalId(cleanId);
+    if (idx == -1)
+        throw UniversityError("No student found with national ID " + cleanId + ".");
+    return m_students[idx];
+}
+
+std::string UniversitySystem::buildAllSectionsReport() const {
+    std::ostringstream oss;
+    oss << "=== Class Sections (405 Intake) ===\n";
+
+    for (int m = 0; m < MAJOR_COUNT; m++) {
+        int code = m_majors[m].getCode();
+        Student confirmed[MAX_STUDENTS];
+        int confirmedCount = 0;
+
+        for (int i = 0; i < m_studentCount; i++) {
+            if (m_students[i].getMajorCode() == code && m_students[i].getStatus() == Confirmed) {
+                confirmed[confirmedCount] = m_students[i];
+                confirmedCount++;
+            }
+        }
+
+        oss << "\nMajor " << code << " - " << m_majors[m].getName() << ":\n";
+        if (confirmedCount == 0) {
+            oss << "  No confirmed students.\n";
+            continue;
+        }
+
+        // sort by rank with Student::operator<
+        for (int i = 0; i < confirmedCount - 1; i++) {
+            int bestIdx = i;
+            for (int j = i + 1; j < confirmedCount; j++) {
+                if (confirmed[j] < confirmed[bestIdx])
+                    bestIdx = j;
+            }
+            if (bestIdx != i) {
+                Student temp = confirmed[i];
+                confirmed[i] = confirmed[bestIdx];
+                confirmed[bestIdx] = temp;
+            }
+        }
+
+        int sectionCount = static_cast<int>(std::ceil(confirmedCount / 20.0));
+        Section sections[5]; // max 100 / 20 = 5 sections
+        for (int s = 0; s < sectionCount; s++) {
+            char letter = static_cast<char>('A' + s);
+            sections[s] = Section(std::to_string(code) + "-" + std::string(1, letter));
+        }
+
+        // roundrobin distribution with Section::operator+=
+        for (int i = 0; i < confirmedCount; i++) {
+            sections[i % sectionCount] += confirmed[i];
+        }
+
+        for (int s = 0; s < sectionCount; s++) {
+            oss << "  Section " << sections[s].getSectionId()
+                << " (" << sections[s].getStudentCount() << "/" << Section::MAX_CAPACITY << "):\n";
+            for (int k = 0; k < sections[s].getStudentCount(); k++) {
+                oss << "    " << (k + 1) << ". " << sections[s].getStudentAt(k) << "\n";
+            }
+        }
+    }
+
+    return oss.str();
 }

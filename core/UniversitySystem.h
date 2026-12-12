@@ -22,6 +22,9 @@ public:
                         
     std::string confirmStudent(const std::string& nationalId);
     void rejectStudent(const std::string& nationalId);
+    
+    const Student& searchByNationalId(const std::string& nationalId) const;
+    std::string buildAllSectionsReport() const;
 
     int getStudentCount() const;
     const Student& getStudentAt(int index) const;
