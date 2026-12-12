@@ -3,6 +3,7 @@
 #include <cctype>
 #include <cmath>
 #include <sstream>
+#include <iomanip>
 
 UniversitySystem::UniversitySystem() : m_studentCount(0) {
     m_majors[0] = Major(11, "Computer Engineering", 40);
@@ -204,6 +205,48 @@ std::string UniversitySystem::buildAllSectionsReport() const {
             for (int k = 0; k < sections[s].getStudentCount(); k++) {
                 oss << "    " << (k + 1) << ". " << sections[s].getStudentAt(k) << "\n";
             }
+        }
+    }
+
+    return oss.str();
+}
+
+std::string UniversitySystem::buildMajorReport() const {
+    std::ostringstream oss;
+    oss << "=== Major Statistics Report ===\n";
+
+    for (int m = 0; m < MAJOR_COUNT; m++) {
+        int code = m_majors[m].getCode();
+        int activeCount = 0;
+        int confirmedCount = 0;
+        long long rankSum = 0;
+        int bestRank = -1;
+
+        for (int i = 0; i < m_studentCount; i++) {
+            if (m_students[i].getMajorCode() != code)
+                continue;
+
+            if (m_students[i].getStatus() != Rejected)
+                activeCount++;
+
+            if (m_students[i].getStatus() == Confirmed) {
+                confirmedCount++;
+                rankSum += m_students[i].getRank();
+                if (bestRank == -1 || m_students[i].getRank() < bestRank)
+                    bestRank = m_students[i].getRank();
+            }
+        }
+
+        oss << "\n[" << code << "] " << m_majors[m].getName()
+            << " (Active: " << activeCount << "/" << m_majors[m].getCapacity() << ")\n";
+        oss << "  Confirmed Students: " << confirmedCount << "\n";
+        if (confirmedCount > 0) {
+            double avg = static_cast<double>(rankSum) / confirmedCount;
+            oss << "  Average Rank:       " << std::fixed << std::setprecision(1) << avg << "\n";
+            oss << "  Best Rank:          " << bestRank << "\n";
+        } else {
+            oss << "  Average Rank:       N/A\n";
+            oss << "  Best Rank:          N/A\n";
         }
     }
 
