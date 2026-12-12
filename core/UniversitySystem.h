@@ -29,6 +29,8 @@ private:
     int m_studentCount;
 
     int findMajorIndex(int majorCode) const;
+    int findStudentIndexByNationalId(const std::string& nationalId) const;
+    int countActiveInMajor(int majorCode) const;
     static bool isAllDigits(const std::string& text);
     static std::string trimText(const std::string& text);
 };

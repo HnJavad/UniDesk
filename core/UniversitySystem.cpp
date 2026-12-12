@@ -36,6 +36,24 @@ int UniversitySystem::findMajorIndex(int majorCode) const {
     return -1;
 }
 
+int UniversitySystem::findStudentIndexByNationalId(const std::string& nationalId) const {
+    Student probe(nationalId, "", Male, "", 0, 11);
+    for (int i = 0; i < m_studentCount; i++) {
+        if (m_students[i] == probe)
+            return i;
+    }
+    return -1;
+}
+
+int UniversitySystem::countActiveInMajor(int majorCode) const {
+    int count = 0;
+    for (int i = 0; i < m_studentCount; i++) {
+        if (m_students[i].getMajorCode() == majorCode && m_students[i].getStatus() != Rejected)
+            count++;
+    }
+    return count;
+}
+
 Student UniversitySystem::registerStudent(const std::string& nationalId,
                                           const std::string& fullName,
                                           char genderChar,
@@ -50,10 +68,10 @@ Student UniversitySystem::registerStudent(const std::string& nationalId,
     std::string cleanPhone = trimText(phone);
 
     if (cleanId.size() != 10 || !isAllDigits(cleanId))
-        throw UniversityError("National ID must be exactly 10 digits.");
+        throw UniversityError("National ID must be exactly 10 digits!");
 
-    if (cleanName.empty())
-        throw UniversityError("Full name cannot be empty.");
+    if (cleanName.empty() || cleanName.find(',') != std::string::npos)
+        throw UniversityError("Full Name cannot be empty or contain comma.");
 
     char g = static_cast<char>(std::toupper(static_cast<unsigned char>(genderChar)));
     if (g != 'M' && g != 'F')
@@ -65,8 +83,15 @@ Student UniversitySystem::registerStudent(const std::string& nationalId,
     if (rank <= 0)
         throw UniversityError("Konkoor rank must be a positive integer.");
 
-    if (findMajorIndex(majorCode) == -1)
+    int majorIdx = findMajorIndex(majorCode);
+    if (majorIdx == -1)
         throw UniversityError("Invalid major code. Allowed: 11, 12, 13.");
+
+    if (findStudentIndexByNationalId(cleanId) != -1)
+        throw UniversityError("A student with national ID " + cleanId + " is already registered.");
+
+    if (countActiveInMajor(majorCode) >= m_majors[majorIdx].getCapacity())
+        throw UniversityError("Capacity for major " + std::to_string(majorCode) + " is full.");
 
     Gender gender = (g == 'M') ? Male : Female;
     Student created(cleanId, cleanName, gender, cleanPhone, rank, majorCode);
