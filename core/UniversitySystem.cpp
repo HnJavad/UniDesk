@@ -100,6 +100,36 @@ Student UniversitySystem::registerStudent(const std::string& nationalId,
     return created;
 }
 
+std::string UniversitySystem::confirmStudent(const std::string& nationalId) {
+    std::string cleanId = trimText(nationalId);
+    int idx = findStudentIndexByNationalId(cleanId);
+    if (idx == -1)
+        throw UniversityError("No student found with national ID " + cleanId + ".");
+
+    if (m_students[idx].getStatus() == Confirmed)
+        throw UniversityError("Student is already confirmed with ID " + m_students[idx].getStudentId() + ".");
+
+    if (m_students[idx].getStatus() == Rejected)
+        throw UniversityError("Rejected students cannot be confirmed.");
+
+    std::string newId = Student::generateNextStudentId(m_students[idx].getMajorCode());
+    m_students[idx].setStudentId(newId);
+    m_students[idx].setStatus(Confirmed);
+    return newId;
+}
+
+void UniversitySystem::rejectStudent(const std::string& nationalId) {
+    std::string cleanId = trimText(nationalId);
+    int idx = findStudentIndexByNationalId(cleanId);
+    if (idx == -1)
+        throw UniversityError("No student found with national ID " + cleanId + ".");
+
+    if (m_students[idx].getStatus() == Rejected)
+        throw UniversityError("Student is already rejected.");
+
+    m_students[idx].setStatus(Rejected);
+}
+
 int UniversitySystem::getStudentCount() const {
     return m_studentCount;
 }

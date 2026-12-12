@@ -19,6 +19,9 @@ public:
                             const std::string& phone,
                             int rank,
                             int majorCode);
+                        
+    std::string confirmStudent(const std::string& nationalId);
+    void rejectStudent(const std::string& nationalId);
 
     int getStudentCount() const;
     const Student& getStudentAt(int index) const;
