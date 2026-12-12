@@ -2,3 +2,5 @@ unidesk
 unidesk.exe
 *.o
 *.out
+*.exe
+.vscode/
