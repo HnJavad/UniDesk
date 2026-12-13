@@ -75,9 +75,10 @@ std::string Student::generateNextStudentId(int majorCode) {
 
 std::ostream& operator<<(std::ostream& os, const Student& s) {
     std::string idText = s.m_studentId.empty() ? "--------" : s.m_studentId;
-    os << "[" << idText << "] " << s.m_fullName
-       << " (" << Student::genderToString(s.m_gender) << ") - Major: "
-       << s.m_majorCode << ", Rank: " << s.m_rank
-       << ", Status: " << Student::statusToString(s.m_status);
+    os << "[" << idText << "] "
+       << s.m_fullName << " (" << Student::genderToString(s.m_gender) << ") | "
+       << "Major: " << s.m_majorCode << " | "
+       << "Rank: " << s.m_rank << " | "
+       << Student::statusToString(s.m_status);
     return os;
 }
