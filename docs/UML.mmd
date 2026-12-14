@@ -1,0 +1,110 @@
+classDiagram
+    direction TB
+
+    class Gender {
+        <<enumeration>>
+        Male
+        Female
+    }
+
+    class Status {
+        <<enumeration>>
+        Registered
+        Confirmed
+        Rejected
+    }
+
+    class UniversityError {
+        -m_message: string
+        +UniversityError(msg: string)
+        +getMessage() string
+    }
+
+    class Major {
+        -m_code: int
+        -m_name: string
+        -m_capacity: int
+        +Major()
+        +Major(code: int, name: string, capacity: int)
+        +getCode() int
+        +getName() string
+        +getCapacity() int
+    }
+
+    class Student {
+        -m_nationalId: string
+        -m_fullName: string
+        -m_gender: Gender
+        -m_phone: string
+        -m_rank: int
+        -m_majorCode: int
+        -m_status: Status
+        -m_studentId: string
+        -s_majorCounters[3]: int$
+        +Student()
+        +Student(nationalId, fullName, gender, phone, rank, majorCode)
+        +getNationalId() string
+        +getFullName() string
+        +getGender() Gender
+        +getPhone() string
+        +getRank() int
+        +getMajorCode() int
+        +getStatus() Status
+        +getStudentId() string
+        +setFullName(fullName: string) void
+        +setPhone(phone: string) void
+        +setRank(rank: int) void
+        +setStatus(status: Status) void
+        +setStudentId(studentId: string) void
+        +operator==(other: Student) bool
+        +operator<(other: Student) bool
+        +generateNextStudentId(majorCode: int) string$
+        +genderToString(g: Gender) string$
+        +statusToString(s: Status) string$
+        -majorCodeToSlot(majorCode: int) int$
+    }
+
+    class Section {
+        +MAX_CAPACITY: int = 20$
+        -m_sectionId: string
+        -m_members[20]: Student
+        -m_count: int
+        +Section()
+        +Section(sectionId: string)
+        +getSectionId() string
+        +getStudentCount() int
+        +getStudentAt(index: int) Student
+        +operator+=(student: Student) Section&
+    }
+
+    class UniversitySystem {
+        +MAJOR_COUNT: int = 3$
+        +MAX_STUDENTS: int = 100$
+        -m_majors[3]: Major
+        -m_students[100]: Student
+        -m_studentCount: int
+        +UniversitySystem()
+        +registerStudent(nationalId, fullName, genderChar, phone, rank, majorCode) Student
+        +confirmStudent(nationalId: string) string
+        +rejectStudent(nationalId: string) void
+        +searchByNationalId(nationalId: string) Student
+        +buildAllSectionsReport() string
+        +buildMajorReport() string
+        +getStudentCount() int
+        +getStudentAt(index: int) Student
+        -findMajorIndex(majorCode: int) int
+        -findStudentIndexByNationalId(nationalId: string) int
+        -countActiveInMajor(majorCode: int) int
+        -isAllDigits(text: string) bool$
+        -trimText(text: string) string$
+    }
+
+    UniversitySystem *-- "3" Major : m_majors
+    UniversitySystem *-- "0..100" Student : m_students
+    Section *-- "0..20" Student : m_members
+    Student --> Gender : m_gender
+    Student --> Status : m_status
+    UniversitySystem ..> Section : builds
+    UniversitySystem ..> UniversityError : throws
+    Section ..> UniversityError : throws
+    Student ..> UniversityError : throws
